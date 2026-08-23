@@ -3,11 +3,12 @@
 > ⭐ 진도 SSOT. Phase 전환·범위 변경은 반드시 이 파일에서 갱신한다.
 
 ## 현재 위치
-**Phase 2 — 배포 완료, 콘텐츠 채우기 진행형** (2026-08-23 public repo + Pages 배포)
+**Phase 2 — 배포 완료, Nick 모바일 확인 완료. 다음 focus = Q05(레슨 노트 워크플로우)** (2026-08-24)
 
 - **Repo:** https://github.com/jwj-nick/academy-app (public)
-- **Live:** https://jwj-nick.github.io/academy-app/
+- **Live:** https://jwj-nick.github.io/academy-app/ — 데스크톱·모바일 실기기 확인 완료
 - 배포 파이프라인: `main` push → GitHub Actions (`.github/workflows/deploy.yml`) → Pages (`10_content/`가 사이트 루트)
+- 디자인: 세리프 헤딩(Fraunces)·컬렉션별 진도 링·마이크로 인터랙션(체크 애니메이션·코스완료 축하) 적용 완료
 
 ## 앱 구조 (확정, decisions #2~4, #6)
 왼쪽 사이드바(컬렉션→코스 트리, 토글 가능) + 라우트 4종:
@@ -22,8 +23,9 @@
 | Phase | 내용 | 상태 |
 |---|---|---|
 | 0 | 방향 확정 — academy.claude.com 코스 구성 실사(Q01), 스택 결정(Q02), 소스 데이터 정합성 확인(Q03), 옛 앱과의 관계 결정(Q04) | ✅ (Q04만 Phase 2 보류) |
-| 1 | 콘텐츠 매핑/증류 — 카탈로그(`catalog.js`: 22코스+88리소스) + 레슨 데이터(`lessons.js`: sitemap.xml 실사, 415레슨) + 앱(`index.html`/`style.css`/`app.js`, 사이드바+대시보드) 완성, jsdom으로 기능 검증 완료. 남은 일 = ① nonprofits 유스케이스 URL 갭 ② Nick이 실제 코스 들으면서 "핵심 내용" 채우기(진행형, Phase 2 이후도 계속) ③ Nick 실브라우저 시각 확인 | 🔄 골격+데이터 완료, 콘텐츠 채우기 진행형 |
-| 2 | 앱 빌드+배포 — 첫 GitHub public repo 생성+push, GitHub Pages 배포, Q04 최종 결정 | 🔜 |
+| 1 | 콘텐츠 매핑/증류 — 카탈로그(`catalog.js`: 22코스+88리소스) + 레슨 데이터(`lessons.js`: sitemap.xml 실사, 415레슨) + 앱(`index.html`/`style.css`/`app.js`, 사이드바+대시보드) 완성. 남은 일 = ① nonprofits 유스케이스 URL 갭 ② Nick이 실제 코스 들으면서 "핵심 내용" 채우기 | ✅ 골격+데이터 완료 (핵심 내용 채우기는 Phase 3 성격으로 계속) |
+| 2 | 앱 빌드+배포 — GitHub public repo(jwj-nick/academy-app) 생성+push, Pages 배포, 디자인 격상(세리프+진도링+인터랙션), 모바일 그리드 버그 수정. Q04 해결(옛 repo 병행 유지) | ✅ (2026-08-23~24) |
+| 3 | 실제 학습 시작 — Q05(레슨 노트 워크플로우) 확정 → 첫 코스 선정·수강 → "핵심 내용" 채우기 시작 | 🔜 다음 세션 |
 
 ## 마일스톤 / 일정
 정해진 기한 없음 — Phase 0에서 필요하면 확정.
