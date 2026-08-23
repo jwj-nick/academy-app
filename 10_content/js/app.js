@@ -96,6 +96,34 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+/* ---------- progress ring (SVG) ---------- */
+function ringSVG(pct, size = 64, stroke = 6) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - pct / 100);
+  return `
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="ring-svg">
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-track" stroke-width="${stroke}" fill="none" />
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-fill" data-full="${pct >= 100}"
+        stroke-width="${stroke}" fill="none" stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+        transform="rotate(-90 ${size / 2} ${size / 2})" />
+    </svg>
+  `;
+}
+
+/* ---------- celebration on course completion ---------- */
+function celebrateCourseComplete(title) {
+  const wrap = document.createElement("div");
+  wrap.className = "celebrate-wrap";
+  const dots = Array.from({ length: 14 }, (_, i) => `<span style="--i:${i}"></span>`).join("");
+  wrap.innerHTML = `
+    <div class="celebrate-toast">🎉 코스 완료 — ${esc(title)}</div>
+    <div class="confetti">${dots}</div>
+  `;
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 3600);
+}
+
 /* ---------- sidebar ---------- */
 function renderSidebar(route) {
   sidebarEl.innerHTML = "";
@@ -165,6 +193,9 @@ function renderDashboard() {
         </div>
       </div>
 
+      <h3 class="section-title">컬렉션별 진도</h3>
+      <div class="ring-grid"></div>
+
       <h3 class="section-title">지금 진행중</h3>
       <div class="in-progress-wrap"></div>
 
@@ -172,6 +203,27 @@ function renderDashboard() {
       <div class="priority-grid"></div>
     </div>
   `);
+
+  const ringGrid = wrap.querySelector(".ring-grid");
+  COLLECTIONS.forEach((coll) => {
+    let cDone = 0, cTotal = 0;
+    coursesInCollection(coll.id).forEach((c) => {
+      const { done, total } = courseProgress(c.id);
+      cDone += done;
+      cTotal += total;
+    });
+    const cPct = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
+    ringGrid.appendChild(el(`
+      <a class="ring-card" href="#/collection/${coll.id}">
+        <span class="ring-wrap">
+          ${ringSVG(cPct)}
+          <span class="ring-pct-label">${cPct}%</span>
+        </span>
+        <span class="ring-name">${esc(coll.name)}</span>
+        <span class="ring-frac">${cDone}/${cTotal}</span>
+      </a>
+    `));
+  });
 
   const ipWrap = wrap.querySelector(".in-progress-wrap");
   if (inProgressCourses.length === 0) {
@@ -339,9 +391,18 @@ function renderCourseDetail(id) {
           <a class="lesson-open-link" href="${fullUrl(course.url + "/" + lesson.slug)}" target="_blank" rel="noopener">열기 ↗</a>
         </li>
       `);
-      row.querySelector(".lesson-checkbox").addEventListener("change", () => {
-        toggleLesson(course.id, lesson.slug);
-        renderRoute();
+      row.querySelector(".lesson-checkbox").addEventListener("change", (e) => {
+        const checkbox = e.target;
+        const wasDone = courseStatus(course.id) === "done";
+        const justChecked = checkbox.checked;
+        if (justChecked) checkbox.classList.add("just-checked");
+        // 체크 애니메이션이 눈에 보일 짧은 텀을 준 뒤 실제 상태 갱신 + 재렌더
+        setTimeout(() => {
+          toggleLesson(course.id, lesson.slug);
+          const nowDone = courseStatus(course.id) === "done";
+          renderRoute();
+          if (!wasDone && nowDone) celebrateCourseComplete(course.title);
+        }, justChecked ? 260 : 0);
       });
       lessonList.appendChild(row);
     });
