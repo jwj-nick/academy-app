@@ -64,23 +64,38 @@ function toggleTheme() {
 document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
 initTheme();
 
-/* ---------- sidebar visibility ---------- */
-function getSidebarVisible() {
+/* ---------- sidebar visibility ----------
+ * 단일 소스: 메모리 변수 sidebarVisible. localStorage는 "명시적으로 저장된 선호"만 담고,
+ * 모바일 자동 닫힘 같은 일시적 변경은 저장하지 않는다(토글 버튼 동작이 꼬이는 걸 방지).
+ */
+function isMobile() { return window.innerWidth <= 860; }
+
+let sidebarVisible = (() => {
   const saved = localStorage.getItem(SIDEBAR_KEY);
   if (saved === "closed") return false;
-  return true; // 기본값 = 열림
-}
+  if (saved === "open") return true;
+  return !isMobile(); // 저장된 선호 없음 → 데스크톱 기본 열림, 모바일 기본 닫힘
+})();
+
 function applySidebarVisibility(visible) {
   layoutEl.classList.toggle("sidebar-collapsed", !visible);
   layoutEl.classList.toggle("sidebar-open", visible);
 }
-function toggleSidebar() {
-  const next = !getSidebarVisible();
-  try { localStorage.setItem(SIDEBAR_KEY, next ? "open" : "closed"); } catch (e) {}
-  applySidebarVisibility(next);
+function setSidebarVisible(visible, persist) {
+  sidebarVisible = visible;
+  applySidebarVisibility(visible);
+  if (persist) {
+    try { localStorage.setItem(SIDEBAR_KEY, visible ? "open" : "closed"); } catch (e) {}
+  }
 }
+function toggleSidebar() { setSidebarVisible(!sidebarVisible, true); }
+function autoCloseSidebarOnMobileNav() {
+  if (isMobile() && sidebarVisible) setSidebarVisible(false, false);
+}
+
 document.getElementById("sidebar-toggle").addEventListener("click", toggleSidebar);
-applySidebarVisibility(getSidebarVisible());
+document.getElementById("sidebar-backdrop").addEventListener("click", () => setSidebarVisible(false, true));
+applySidebarVisibility(sidebarVisible);
 
 /* ---------- helpers ---------- */
 function fullUrl(path) { return ACADEMY_BASE + path; }
@@ -469,5 +484,8 @@ function renderRoute() {
   window.scrollTo(0, 0);
 }
 
-window.addEventListener("hashchange", renderRoute);
+window.addEventListener("hashchange", () => {
+  autoCloseSidebarOnMobileNav();
+  renderRoute();
+});
 renderRoute();

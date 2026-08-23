@@ -152,6 +152,7 @@ h3 { font-size: var(--fs-lg); }
 }
 .layout.sidebar-collapsed { grid-template-columns: 0 1fr; }
 .layout.sidebar-collapsed .sidebar { display: none; }
+.sidebar-backdrop { display: none; }
 
 .sidebar {
   background: var(--sidebar-bg);
@@ -211,7 +212,14 @@ h3 { font-size: var(--fs-lg); }
 .side-fraction { flex: none; font-size: 0.68rem; color: var(--text-muted); }
 
 /* ---------- Main content ---------- */
-main.content { padding: 24px 24px 60px; min-width: 0; }
+main.content {
+  /* grid-column을 항상 2번 트랙에 명시적으로 고정 — 사이드바가 display:none이 되는 모든 경우
+     (모바일 기본 닫힘, 데스크톱 토글 닫힘) main이 유일한 그리드 아이템이 되면서
+     auto-placement로 1번(사이드바) 트랙에 끼어 들어가는 걸 원천 차단한다. */
+  grid-column: 2;
+  padding: 24px 24px 60px;
+  min-width: 0;
+}
 
 /* ---------- Dashboard ---------- */
 .dash-stats {
@@ -487,11 +495,44 @@ iframe.archive-frame {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
-  .layout { grid-template-columns: 0 1fr; }
-  .layout.sidebar-open { grid-template-columns: 240px 1fr; }
-  .sidebar { display: none; position: fixed; left: 0; top: 59px; width: 240px; z-index: 15; box-shadow: var(--shadow); }
+  /* 모바일에서는 사이드바가 그리드 흐름에서 완전히 빠진 오버레이 —
+     본문(main)이 혼자 그리드에 남을 때 240px/0px 트랙에 끼어 들어가지 않도록
+     컬럼 정의를 sidebar 상태와 무관하게 항상 1fr 하나로 고정한다.
+     .sidebar-collapsed/.sidebar-open 클래스 조합까지 명시해서, 전역(데스크톱)
+     .layout.sidebar-collapsed 규칙(클래스 2개, 명시도 더 높음)에 안 밀리게 한다. */
+  .layout, .layout.sidebar-collapsed, .layout.sidebar-open { grid-template-columns: 1fr; }
+  /* 트랙이 하나뿐이므로 main을 다시 1번 트랙으로 — 안 그러면 데스크톱용 grid-column:2가
+     암묵 2번 트랙을 만들어 content 크기만큼 넓어지며 가로 오버플로를 일으킨다. */
+  main.content { grid-column: 1; }
+  .sidebar {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 59px;
+    width: min(240px, 82vw);
+    height: calc(100vh - 59px);
+    z-index: 16;
+    box-shadow: var(--shadow);
+  }
   .layout.sidebar-open .sidebar { display: block; }
+  .sidebar-backdrop { display: none; }
+  .layout.sidebar-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 59px 0 0 0;
+    background: rgba(20, 18, 16, 0.4);
+    z-index: 14;
+  }
   .brand-text .tagline { display: none; }
+  .brand-text h1 {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 44vw;
+  }
+  .archive-link { padding: 6px 10px; font-size: 0.8rem; white-space: nowrap; }
+  .header-inner { gap: 8px; }
 }
 @media (max-width: 520px) {
   .course-row { flex-wrap: wrap; }

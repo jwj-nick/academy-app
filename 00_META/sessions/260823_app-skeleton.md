@@ -90,7 +90,32 @@ Nick 지시: 디자인 3항목 바로 진행. export/import는 "혼자 쓰는데
 ### 검증
 - jsdom 재설치(임시) → 로컬 서버 대상: 대시보드 링 7개 정상 렌더(SVG 포함) · `introduction-to-subagents`(4레슨) 전체 체크 시뮬레이션 → 축하 토스트+컨페티 14개 정상 발생 확인. jsdomError는 여전히 `scrollTo` 미구현뿐(무해). 검증 후 jsdom·로컬서버 정리.
 
-### 다음 액션
+### 다음 액션 (4라운드 종료 시점)
 1. Nick 라이브에서 디자인 톤 확인(특히 세리프 폰트 로딩·링 시각화).
 2. 레슨 노트 정리 워크플로우 — Nick 아이디어를 다음 라운드에서 듣고 구체화.
 3. Phase 2 계속: 첫 코스 실제 학습 시작 시점 논의.
+
+---
+
+## 5라운드 — 모바일 버그 수정 (같은 날, Nick 리포트: "폰에서 보니 사이드바가 고정되어 본문 자체가 제대로 안보임")
+
+### 근본 원인 (2단 버그, 둘 다 CSS Grid 관련)
+1. **auto-placement 버그**: `.sidebar`가 `display:none`(모바일 기본 닫힘) 또는 `position:fixed`(모바일 열림)가 되면 grid item 목록에서 완전히 빠지고, `main.content`가 유일한 grid item으로 남아 **암묵적으로 1번 트랙에 auto-place**됨 — 그 트랙이 `0px`(collapsed)든 `240px`(구 버전 open 규칙)든 본문이 거기 끼어 들어감.
+2. **명시도(specificity) 버그**: 1을 고치려고 모바일 미디어쿼리에 `.layout { grid-template-columns: 1fr; }`를 넣었지만, 전역(데스크톱용) `.layout.sidebar-collapsed { grid-template-columns: 0 1fr; }`(클래스 2개, 명시도 0,0,2,0)가 모바일 규칙(클래스 1개, 0,0,1,0)보다 명시도가 높아 **미디어쿼리 안에서도 계속 이김** — 모바일 기본 상태(collapsed)에서 여전히 `0px 390px` 2트랙이 됨. `main.content{grid-column:2}`로 1을 고쳤더니 이번엔 모바일에 트랙이 1개뿐이라 2번 트랙이 **암묵 트랙**이 되며 컨텐츠 크기만큼 넓어져 헤딩이 세로로 한 글자씩 줄바꿈되는 새 증상 발생 → 모바일에서 `main{grid-column:1}`로 되돌리고, `.layout, .layout.sidebar-collapsed, .layout.sidebar-open`을 전부 명시해 명시도를 맞춰서 최종 해결.
+3. 여담: 이 조사 과정에서 **데스크톱에서도 사이드바를 토글로 닫으면 같은 방식으로 본문이 짜부라지는 잠재 버그**를 발견 — `main.content{grid-column:2}`(전역)로 같이 해결됨. Nick이 데스크톱에서 닫기 버튼을 안 써봐서 안 걸렸던 것.
+
+### 부가 개선
+- 모바일 사이드바 기본 상태를 뷰포트 폭 기준으로 분리(데스크톱=기본 열림, 모바일=기본 닫힘) — `sidebarVisible`을 메모리 단일 소스로 리팩터링(이전엔 localStorage를 매번 다시 읽어서 토글 버튼이 꼬일 여지가 있었음).
+- 사이드바 링크 클릭 시 모바일에서 자동으로 닫히도록(`autoCloseSidebarOnMobileNav`) — 안 그러면 코스 상세로 이동해도 오버레이가 화면을 계속 가림.
+- 반투명 백드롭 추가 + 탭하면 닫힘.
+- 헤더도 좁은 화면에서 브랜드 타이틀이 두 줄로 깨지던 것 발견 → ellipsis 처리 + archive 링크 축소로 한 줄 고정.
+
+### 검증 방법 전환 (중요)
+- claude-in-chrome 확장이 이번에도 example.com조차 타임아웃 — 세션 내내 복구 안 됨.
+- **jsdom은애초에 실제 레이아웃(box model/grid)을 계산 안 하므로 이런 기하학적 버그를 못 잡는다** — 지금까지의 jsdom 검증이 이 버그를 놓친 이유.
+- 대신 로컬에 이미 설치된 **Chrome을 `--headless=new`로 직접 구동**(확장 프로그램 우회) + **puppeteer-core**(임시 설치, 검증 후 제거)로 CDP 붙여서 실제 `getBoundingClientRect`/`getComputedStyle`을 읽고 스크린샷까지 확보 — 모바일(390×844)·데스크톱(1280×900) 양쪽, 라이트/다크, 사이드바 열림/닫힘, 코스 상세 페이지까지 시각적으로 실제 확인.
+- **이 방식이 이번 세션의 claude-in-chrome 환경 이슈에 대한 안정적 대안으로 확인됨** — 앞으로 시각 검증 필요 시 재사용 가치 있음.
+
+### 다음 액션
+1. Nick 폰에서 재확인.
+2. 레슨 노트 정리 워크플로우 논의(보류 중이던 안건).
