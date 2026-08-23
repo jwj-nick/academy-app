@@ -14,14 +14,14 @@ const OLD_APP_URL = "https://jwj-nick.github.io/anthropic_skilljar_study/";
 
 const COLLECTIONS = [
   {
-    id: "build-with-claude",
-    name: "Build with Claude",
-    desc: "Claude Code · API · MCP · 에이전트로 실제로 만드는 법. Nick 관심사와 가장 많이 겹침.",
-  },
-  {
     id: "ai-fluency",
     name: "AI Fluency",
     desc: "AI와 효과적으로 협업하는 공통 토대 — 4D 프레임워크(Delegation·Description·Discernment·Diligence).",
+  },
+  {
+    id: "build-with-claude",
+    name: "Build with Claude",
+    desc: "Claude Code · API · MCP · 에이전트로 실제로 만드는 법. Nick 관심사와 가장 많이 겹침.",
   },
   {
     id: "claude-for-work",
