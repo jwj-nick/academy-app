@@ -3,7 +3,11 @@
 > ⭐ 진도 SSOT. Phase 전환·범위 변경은 반드시 이 파일에서 갱신한다.
 
 ## 현재 위치
-**Phase 1 — 콘텐츠 매핑/증류, 진행 중** (2026-08-23 앱 골격 완성)
+**Phase 2 — 배포 완료, 콘텐츠 채우기 진행형** (2026-08-23 public repo + Pages 배포)
+
+- **Repo:** https://github.com/jwj-nick/academy-app (public)
+- **Live:** https://jwj-nick.github.io/academy-app/
+- 배포 파이프라인: `main` push → GitHub Actions (`.github/workflows/deploy.yml`) → Pages (`10_content/`가 사이트 루트)
 
 ## 앱 구조 (확정, decisions #2~4, #6)
 왼쪽 사이드바(컬렉션→코스 트리, 토글 가능) + 라우트 4종:

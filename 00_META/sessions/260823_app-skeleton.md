@@ -57,7 +57,17 @@ Nick 코멘트: "예전 내용은 그대로 하나의 탭 내부로 넣어버리
 - "핵심 내용"(notes)은 여전히 전부 빈 상태 — 구조(레슨 목록)와 이해(요약)는 분리 유지가 원칙.
 - 실제 사람 브라우저로 시각 확인은 여전히 못함 — jsdom 검증으로 기능적 정확성은 높은 확신이지만, 톤/레이아웃/반응형 확인은 Nick 몫.
 
+---
+
+## 3라운드 — Phase 2 배포 (같은 날, Nick "git handling + deploy 바람" 지시)
+
+- Nick이 로컬 확인 후 "업데이트 좋음" + 모바일 확인 위해 배포 요청.
+- 공개 전 점검: 자격증명·민감정보 grep 스캔 → 클린. README를 배포 시점 기준으로 재작성.
+- `.github/workflows/deploy.yml` 추가 — `main` push → Actions → Pages, `10_content/`를 사이트 루트로 업로드 (uvm-drill 패턴).
+- `gh repo create jwj-nick/academy-app --public --push` → 첫 push 시 워크플로우가 Pages 활성화 전에 돌아 1회 실패(race), Pages를 `build_type=workflow`로 활성화 후 rerun → 성공.
+- **Live: https://jwj-nick.github.io/academy-app/** — index/catalog.js/lessons.js/style.css 전부 200 확인.
+- **Q04 해결**: 옛 repo는 병행 유지 (새 앱 "옛 자료" 탭의 iframe 소스라서 살아있어야 함).
+
 ## 다음 액션
-1. Nick이 `10_content/index.html` 직접 열어서 사이드바 레이아웃·톤 확인.
-2. 다른 우선순위 코스(Claude Code 101 등)도 실제로 들으면서 "핵심 내용" 채우기 시작 여부 논의.
-3. Phase 2(배포) 진행 여부 결정.
+1. Nick 모바일에서 라이브 확인.
+2. 개선 백로그(기능/내용/디자인) 논의 — 3라운드 답변 참조. 최우선 후보 = 진도 export/import(기기 간 동기화), 첫 코스 학습 시작(핵심 내용 채우기).
