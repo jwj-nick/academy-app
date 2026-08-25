@@ -48,6 +48,27 @@ function courseStatus(courseId) {
   return "in-progress";
 }
 
+/* ---------- 스터디 커리큘럼 (회차) ---------- */
+function sessionProgress(session) {
+  if (session.lessonSlugs) {
+    const p = loadLessonProgress()[session.courseId] || {};
+    const done = session.lessonSlugs.filter((slug) => p[slug]).length;
+    return { done, total: session.lessonSlugs.length };
+  }
+  return courseProgress(session.courseId);
+}
+function sessionStatus(session) {
+  const { done, total } = sessionProgress(session);
+  if (total === 0 || done === 0) return "not-started";
+  if (done === total) return "done";
+  return "in-progress";
+}
+// "지금 여기" = 순서상 가장 앞선, 아직 다 안 끝난 회차. 전부 끝났으면 null.
+function currentSessionNumber() {
+  const next = CURRICULUM.find((s) => sessionStatus(s) !== "done");
+  return next ? next.session : null;
+}
+
 /* ---------- theme ---------- */
 function initTheme() {
   const saved = localStorage.getItem(THEME_KEY);
@@ -208,6 +229,10 @@ function renderDashboard() {
         </div>
       </div>
 
+      <h3 class="section-title">📚 스터디 커리큘럼</h3>
+      <p class="curriculum-intro">격주 30분 싱크 — 각자 회차 분량 듣고 와서 발표자 로테이션 + 전원 라운드로 나누기.</p>
+      <div class="curriculum-list"></div>
+
       <h3 class="section-title">컬렉션별 진도</h3>
       <div class="ring-grid"></div>
 
@@ -218,6 +243,34 @@ function renderDashboard() {
       <div class="priority-grid"></div>
     </div>
   `);
+
+  const curNum = currentSessionNumber();
+  const curList = wrap.querySelector(".curriculum-list");
+  CURRICULUM.forEach((session) => {
+    const course = courseById(session.courseId);
+    if (!course) return; // 알 수 없는 courseId 방어
+    const { done, total } = sessionProgress(session);
+    const status = sessionStatus(session);
+    const isCurrent = session.session === curNum;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    curList.appendChild(el(`
+      <a class="cur-row ${isCurrent ? "is-current" : ""} status-${status}" href="#/course/${course.id}">
+        <span class="cur-num">${session.session}</span>
+        <span class="cur-main">
+          <span class="cur-title">
+            ${course.priority ? '<span class="star">★</span> ' : ""}${esc(course.title)}${session.label ? ` <span class="cur-label">— ${esc(session.label)}</span>` : ""}
+            ${isCurrent ? '<span class="cur-badge">▶ 지금 여기</span>' : ""}
+          </span>
+          ${session.note ? `<span class="cur-note">${esc(session.note)}</span>` : ""}
+          <span class="cur-progress-outer"><span class="cur-progress-inner" style="width:${pct}%"></span></span>
+        </span>
+        <span class="cur-frac">${done}/${total}</span>
+      </a>
+    `));
+  });
+  if (curNum === null) {
+    curList.appendChild(el(`<div class="empty-state">🎉 커리큘럼 전체 회차를 완주했습니다!</div>`));
+  }
 
   const ringGrid = wrap.querySelector(".ring-grid");
   COLLECTIONS.forEach((coll) => {
